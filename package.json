@@ -113,6 +113,13 @@
           "fontPath": "./res/product-icons.woff2",
           "fontCharacter": "\\E006"
         }
+      },
+      "cmake-tools-flash": {
+        "description": "CMake flash icon",
+        "default": {
+          "fontPath": "./res/product-icons.woff2",
+          "fontCharacter": "\\E007"
+        }
       }
     },
     "languages": [
@@ -755,6 +762,34 @@
         "title": "%cmake-tools.command.cmake.outline.launchTarget.title%",
         "category": "CMake",
         "icon": "$(run)"
+      },
+      {
+        "command": "cmake.flashTarget",
+        "title": "flashTarget",
+        "when": "cmake:enableFullFeatureSet",
+        "category": "CMake",
+        "icon": "$(cmake-tools-flash)"
+      },
+      {
+        "command": "cmake.flashSelectTarget",
+        "title": "flashSelectTarget",
+        "when": "cmake:enableFullFeatureSet",
+        "category": "CMake",
+        "icon": "$(cmake-tools-flash)"
+      },
+      {
+        "command": "cmake.outline.flashTarget",
+        "title": "flashTarget",
+        "when": "cmake:enableFullFeatureSet",
+        "category": "CMake",
+        "icon": "$(cmake-tools-flash)"
+      },
+      {
+        "command": "cmake.outline.flashSelectTarget",
+        "title": "flashSelectTarget",
+        "when": "cmake:enableFullFeatureSet",
+        "category": "CMake",
+        "icon": "$(cmake-tools-flash)"
       },
       {
         "command": "cmake.launchTargetAll",
@@ -1637,6 +1672,11 @@
           "group": "navigation@3"
         },
         {
+          "command": "cmake.outline.flashSelectTarget",
+          "when": "view == cmake.outline && !cmake:isBuilding && cmake:enableFullFeatureSet",
+          "group": "navigation@3"
+        },
+        {
           "command": "cmake.outline.stopAll",
           "when": "view == cmake.outline && cmake:isBuilding && cmake:enableFullFeatureSet",
           "group": "navigation@4"
@@ -1810,6 +1850,11 @@
         },
         {
           "command": "cmake.outline.buildTarget",
+          "when": "view == cmake.outline && cmake:enableFullFeatureSet && viewItem =~ /canBuild=true|canRun=true/",
+          "group": "inline"
+        },
+        {
+          "command": "cmake.outline.flashTarget",
           "when": "view == cmake.outline && cmake:enableFullFeatureSet && viewItem =~ /canBuild=true|canRun=true/",
           "group": "inline"
         },
@@ -2025,6 +2070,11 @@
         {
           "command": "cmake.launchTarget",
           "when": "cmake:enableTouchBar.launch && cmake:enableFullFeatureSet && !cmake:hideLaunchCommand",
+          "group": "CMake:run"
+        },
+        {
+          "command": "cmake.flashSelectTarget",
+          "when": "cmake:enableTouchBar.launch && cmake:enableFullFeatureSet",
           "group": "CMake:run"
         }
       ]
@@ -3707,6 +3757,11 @@
         "key": "shift+ctrl+f5",
         "command": "cmake.launchTarget",
         "when": "!inDebugMode && !cmake:hideDebugCommand && cmake:enableFullFeatureSet"
+      },
+      {
+        "key": "shift+ctrl+f6",
+        "command": "cmake.flashSelectTarget",
+        "when": "cmake:enableFullFeatureSet"
       }
     ],
     "viewsContainers": {

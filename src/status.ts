@@ -603,6 +603,35 @@ class WorkflowButton extends Button {
     }
 }
 
+
+class FlashButton extends Button {
+
+    private static readonly _flash = localize('flash', 'Flash');
+    private static readonly _stop = localize('stop', 'Stop');
+
+    settingsName = 'flash';
+    private _isBusy: boolean = false;
+    private _target: string | null = null;
+    constructor(protected readonly config: ConfigurationReader, protected readonly priority: number) {
+        super(config, priority);
+        this.command = 'cmake.flashSelectTarget';
+        this.icon = 'cmake-tools-flash';
+        this.tooltip = localize('launch.tooltip', 'flash the selected target');
+    }
+
+    set target(v: string | null) {
+        this._target = v;
+        this.update();
+    }
+
+    protected getTooltipNormal(): string | null {
+        if (!!this._target) {
+            return `${this.tooltip}: [${this._target}]`;
+        }
+        return this.tooltip;
+    }
+}
+
 class BuildButton extends Button {
     private static readonly _build = localize('build', 'Build');
     private static readonly _stop = localize('stop', 'Stop');
@@ -880,7 +909,8 @@ export class StatusBar implements vscode.Disposable {
 
     private readonly _debugButton: DebugButton = new DebugButton(this._config, 3.22);
     private readonly _launchButton = new LaunchButton(this._config, 3.21);
-    private readonly _launchTargetNameButton = new LaunchTargetSelectionButton(this._config, 3.2);
+    private readonly _flashButton: FlashButton = new FlashButton(this._config, 3.2);
+    private readonly _launchTargetNameButton = new LaunchTargetSelectionButton(this._config, 3.19);
 
     private readonly _testPresetButton = new TestPresetSelection(this._config, 3.15);
     private readonly _testButton = new CTestButton(this._config, 3.1);
@@ -902,6 +932,7 @@ export class StatusBar implements vscode.Disposable {
             this._launchTargetNameButton,
             this._debugButton,
             this._buildButton,
+            this._flashButton,
             this._testButton,
             this._packButton,
             this._workflowButton,
@@ -948,6 +979,7 @@ export class StatusBar implements vscode.Disposable {
         this._launchTargetNameButton.text = v;
         this._launchButton.target = v;
         this._debugButton.target = v;
+        this._flashButton.target = v;
     }
     setCTestEnabled(v: boolean): void {
         this._testButton.enabled = v;

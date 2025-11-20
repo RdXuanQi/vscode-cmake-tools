@@ -1452,10 +1452,10 @@ export class ExtensionManager implements vscode.Disposable {
             const targets = name ? [name] : undefined;
             return cmakeProject.build(targets, showCommandOnly, (isBuildCommand === undefined) ? true : isBuildCommand);
         },
-        folder,
-        this.ensureActiveBuildPreset,
-        true,
-        sourceDir);
+            folder,
+            this.ensureActiveBuildPreset,
+            true,
+            sourceDir);
     }
 
     showBuildCommand(folder?: vscode.WorkspaceFolder, name?: string) {
@@ -1468,8 +1468,27 @@ export class ExtensionManager implements vscode.Disposable {
             const targets = util.isArrayOfString(name) ? name : util.isString(name) ? [name] : undefined;
             return cmakeProject.build(targets);
         },
-        this.ensureActiveBuildPreset,
-        true);
+            this.ensureActiveBuildPreset,
+            true);
+    }
+
+    // 
+    flashSelectTarget(folder?: vscode.WorkspaceFolder, name?: string, sourceDir?: string) {
+        telemetry.logEvent("build", { all: "true" });
+        return this.runCMakeCommand(cmakeProject => cmakeProject.flashSelectTarget(name), folder, undefined, undefined, sourceDir);
+    }
+
+    flashTarget(folder?: vscode.WorkspaceFolder, name?: string, sourceDir?: string) {
+
+        telemetry.logEvent("build", { all: "false" });
+        return this.runCMakeCommand(cmakeProject => {
+            const targets = name ? name : undefined;
+            return cmakeProject.flashTarget(targets);
+        },
+            folder,
+            this.ensureActiveBuildPreset,
+            true,
+            sourceDir);
     }
 
     setDefaultTarget(folder?: vscode.WorkspaceFolder, name?: string, sourceDir?: string) {
@@ -2392,7 +2411,9 @@ async function setup(context: vscode.ExtensionContext, progress?: ProgressHandle
         'tasksBuildCommand',
         'hideLaunchCommand',
         'hideDebugCommand',
-        'hideBuildCommand'
+        'hideBuildCommand',
+        'flashSelectTarget',
+        'flashTarget'
         // 'toggleCoverageDecorations', // XXX: Should coverage decorations be revived?
     ];
 
@@ -2435,9 +2456,11 @@ async function setup(context: vscode.ExtensionContext, progress?: ProgressHandle
         vscode.commands.registerCommand('cmake.outline.build', (what: ProjectNode) => runCommand('build', what.folder, "all", what.sourceDirectory)),
         vscode.commands.registerCommand('cmake.outline.clean', (what: ProjectNode) => runCommand('build', what.folder, "clean", what.sourceDirectory)),
         vscode.commands.registerCommand('cmake.outline.buildTarget', (what: TargetNode) => runCommand('build', what.folder, what.name, what.sourceDir)),
+        vscode.commands.registerCommand('cmake.outline.flashTarget', (what: TargetNode) => runCommand('flashTarget', what.folder, what.name, what.sourceDir)),
         vscode.commands.registerCommand('cmake.outline.runUtilityTarget', (what: TargetNode) => runCommand('build', what.folder, what.name, what.sourceDir)),
         vscode.commands.registerCommand('cmake.outline.debugTarget', (what: TargetNode) => runCommand('debugTarget', what.folder, what.name, what.sourceDir)),
         vscode.commands.registerCommand('cmake.outline.launchTarget', (what: TargetNode) => runCommand('launchTarget', what.folder, what.name, what.sourceDir)),
+        vscode.commands.registerCommand('cmake.outline.flashSelectTarget', () => runCommand('flashSelectTarget')),
         vscode.commands.registerCommand('cmake.outline.setDefaultTarget', (what: TargetNode) => runCommand('setDefaultTarget', what.folder, what.name, what.sourceDir)),
         vscode.commands.registerCommand('cmake.outline.setLaunchTarget', (what: TargetNode) => runCommand('selectLaunchTarget', what.folder, what.name, what.sourceDir)),
         vscode.commands.registerCommand('cmake.outline.revealInCMakeLists', (what: TargetNode) => what.openInCMakeLists()),
@@ -2454,7 +2477,7 @@ async function setup(context: vscode.ExtensionContext, progress?: ProgressHandle
             ext.api.version = version;
         }
         return ext.api;
-    }
+        }
     };
 }
 
@@ -2493,20 +2516,20 @@ export async function activate(context: vscode.ExtensionContext): Promise<api.CM
         const twxsUninstallString = localize('uninstall.twxs.uninstall', 'Uninstall twxs.cmake');
         void vscode.window.showWarningMessage(localize('uninstall.twxs.cmaketools', 'We recommend that you uninstall the twxs.cmake extension. The CMake Tools extension now provides Language Services and no longer depends on twxs.cmake.'),
             twxsUninstallString).then(async (selection) => {
-            // Uninstall twxs.cmake if the user clicked the button or cancelled
-            if (selection === twxsUninstallString || selection === undefined) {
-                if (selection === twxsUninstallString) {
-                    // Open extensions pane so user can uninstall the extension.
-                    void vscode.commands.executeCommand(
-                        "workbench.extensions.search",
-                        "twxs.cmake"
-                    );
-                }
+                // Uninstall twxs.cmake if the user clicked the button or cancelled
+                if (selection === twxsUninstallString || selection === undefined) {
+                    if (selection === twxsUninstallString) {
+                        // Open extensions pane so user can uninstall the extension.
+                        void vscode.commands.executeCommand(
+                            "workbench.extensions.search",
+                            "twxs.cmake"
+                        );
+                    }
 
-                // Don't show this warning again.
-                await context.globalState.update(key, false);
-            }
-        });
+                    // Don't show this warning again.
+                    await context.globalState.update(key, false);
+                }
+            });
     }
 
     if (vscode.workspace.getConfiguration('cmake').get('showOptionsMovedNotification')) {

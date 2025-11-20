@@ -3024,6 +3024,74 @@ export class CMakeProject {
         return vscode.window.createTerminal(options);
     }
 
+    // 使用异步函数处理
+    async getTask(name: string | null) {
+        try {
+            // 获取所有任务（异步操作）
+            const tasks = await vscode.tasks.fetchTasks();
+
+            // 查找名为 name 的任务
+            // Flash_ATX3G3S31_AP_3W0_AB
+            const task = tasks.find(task => task.name === name);
+
+            if (task) {
+                console.log("找到任务 ", name, ":", task);
+                return task;
+            } else {
+                vscode.window.showWarningMessage("未找到名为" + name + " 的任务");
+                return null;
+            }
+        } catch (error) {
+            vscode.window.showErrorMessage("获取任务失败: " + error);
+            return null;
+        }
+    }
+
+     convertFilename(input: string | null) {
+        if (input == null) return ""
+        const baseName = path.basename(input, path.extname(input));
+        return `Flash_${baseName}`;
+    }
+
+    /**
+       * Implementation of `cmake.flashSelectTarget`
+       */
+    async flashSelectTarget(name?: string) {
+        const executable = await this.prepareLaunchTargetExecutable(name);
+        if (!executable) {
+            // The user has nothing selected and cancelled the prompt to select
+            // a target.
+            return null;
+        }
+
+        let executableName = shlex.quote(executable.name);
+
+        const task = await this.getTask(this.convertFilename(executableName))
+        if (task) {
+            // 执行任务或其他操作
+            console.log("flashSelectTarget : " + task.name)
+            return vscode.tasks.executeTask(task);
+        }
+        return Promise.resolve(false);
+    }
+
+    /**
+      * Implementation of `cmake.flashTarget`
+      */
+    async flashTarget(targets?: string): Promise<any> {
+        if (!targets) return Promise.resolve(false);
+        let executableName = shlex.quote(targets);
+
+        const task = await this.getTask(this.convertFilename(executableName))
+        if (task) {
+            // 执行任务或其他操作
+            console.log("flashSelectTarget : " + task.name)
+            return vscode.tasks.executeTask(task);
+        }
+        return Promise.resolve(false);
+    }
+
+
     /**
      * Implementation of `cmake.launchTarget`
      */
